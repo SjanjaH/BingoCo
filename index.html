@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конструктор бінго</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: робочий інструмент тренерки, світлий і спокійний, бренд learnlab.digital
+   IDEA: верстак, на якому збирають картку гри, а поруч уже лежить готова картка
+   PICTURE: живий перегляд гри в рамці телефона праворуч від редактора
+   COLOUR+TYPE: бірюзовий #02b9b5, помаранчевий #f18602, світлі тінти; Exo 2 + Raleway
+   LAYOUT: шапка, далі редактор (ліворуч) і перегляд (праворуч, липкий); на телефоні вкладки */
+:root{color-scheme:light;--main:#02b9b5;--acc:#f18602;--ink:#17302f;--soft:#5b6f6e;--line:#dcebea;--bg:#f6fbfb;--card:#fff;--tint:#e6f8f7;--tint2:#fef3e6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Raleway,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Exo 2",Raleway,sans-serif;line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
+button,input,textarea,select{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:radial-gradient(circle at 92% 30%,rgba(241,134,2,.2) 0 80px,transparent 81px),radial-gradient(circle at 4% 120%,rgba(2,185,181,.18) 0 140px,transparent 141px),linear-gradient(180deg,var(--tint),var(--bg))}
+.top .in{max-width:1240px;margin:0 auto;padding:26px max(4vw,16px) 18px}
+.eb{font-family:"Exo 2",sans-serif;font-weight:700;font-size:13px;color:var(--main)}
+.top h1{font-size:clamp(30px,5vw,44px);margin-top:6px}
+.top p{margin:8px 0 0;color:var(--soft);max-width:64ch}
+.tabs{display:none;gap:8px;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.tabs button{flex:1;min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:12px;font-family:"Exo 2",sans-serif;font-weight:700;cursor:pointer}
+.tabs button.on{background:var(--main);border-color:var(--main);color:#fff}
+@media(max-width:900px){.tabs{display:flex}}
+</style>
+<header class="top"><div class="in">
+  <div class="eb">learnlab.digital · цифровий реквізит</div>
+  <h1>Конструктор бінго</h1>
+  <p>Збери свою гру-бінго для знайомства й нетворкінгу: тема, питання, кольори, розмір сітки. Поруч одразу видно, як гра виглядатиме на телефоні учасника.</p>
+</div></header>
+<nav class="tabs" id="tabs"><button class="on" data-t="ed">Редактор</button><button data-t="pv">Перегляд</button></nav>
+
+<style>
+.layout{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.layout[data-t=ed] .pvcol{display:none}.layout[data-t=pv] .edcol{display:none}}
+.box{background:var(--card);border-radius:18px;padding:18px 16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(2,120,118,.07)}
+.box h2{font-size:19px;margin-bottom:4px;display:flex;align-items:center;gap:10px}
+.box h2 i{width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--main);display:grid;place-items:center;font-style:normal;font-size:14px;flex:none}
+.hint{font-size:13.5px;color:var(--soft);margin:2px 0 6px}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 5px}
+input[type=text],textarea,select{width:100%;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--main)}
+textarea{min-height:76px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+@media(max-width:560px){.two{grid-template-columns:minmax(0,1fr)}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--main);color:#fff;font-family:"Exo 2",sans-serif;font-weight:700;font-size:15px;cursor:pointer}
+.btn.acc{background:var(--acc)}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px 6px 6px;cursor:pointer;font-size:14px;font-weight:700;min-height:40px}
+.chip span{display:flex}.chip span b{width:18px;height:18px;border-radius:50%;display:block}.chip span b+b{margin-left:-5px}
+.colors{display:flex;flex-wrap:wrap;gap:16px;margin-top:6px}
+.colors label{display:flex;align-items:center;gap:10px;margin:0}
+input[type=color]{width:46px;height:40px;border:2px solid var(--line);border-radius:10px;padding:2px;background:var(--card);cursor:pointer}
+.seg{display:flex;gap:8px;margin-top:8px}
+.seg button{flex:1;min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:12px;font-family:"Exo 2",sans-serif;font-weight:700;cursor:pointer}
+.seg button.on{border-color:var(--main);background:var(--tint);color:#027d7a}
+</style>
+<div class="layout" id="layout" data-t="ed">
+<div class="edcol">
+
+<section class="box">
+  <h2><i>1</i>Почни з шаблону</h2>
+  <p class="hint">Шаблон замінює весь зміст. Твої зміни зберігаються в цьому браузері автоматично.</p>
+  <div class="row">
+    <select id="tpl" aria-label="Шаблон"><option value="practice">Бінго практиків: цифрові інструменти, ігри, гейміфікація, молодь (4×4)</option><option value="blank">Порожнє бінго 3×3</option></select>
+    <button class="btn alt" id="tplBtn">Завантажити шаблон</button>
+  </div>
+</section>
+
+<section class="box">
+  <h2><i>2</i>Назва і тексти</h2>
+  <div class="two">
+    <div><label for="f_title">Назва гри</label><input type="text" id="f_title" data-k="title" maxlength="60"></div>
+    <div><label for="f_eyebrow">Надзаголовок: подія чи бренд</label><input type="text" id="f_eyebrow" data-k="eyebrow" maxlength="80"></div>
+  </div>
+  <label for="f_subtitle">Підзаголовок: тема гри</label><input type="text" id="f_subtitle" data-k="subtitle" maxlength="120">
+  <label for="f_rules">Правила: кожне з нового рядка</label><textarea id="f_rules" data-k="rules"></textarea>
+  <label for="f_deadline">Текст біля кнопки «Здати картку»</label><input type="text" id="f_deadline" data-k="deadline" maxlength="200">
+  <div class="two">
+    <div><label for="f_footer">Підпис унизу</label><input type="text" id="f_footer" data-k="footer" maxlength="80"></div>
+    <div><label for="f_bird">Що каже прихована пташка</label><input type="text" id="f_bird" data-k="bird" maxlength="120" placeholder="Повідомлення для тих, хто знайде пташку"></div>
+  </div>
+</section>
+
+<section class="box">
+  <h2><i>3</i>Кольори і сітка</h2>
+  <p class="hint">Готові палітри або свої кольори. Колір кожного ряду задається нижче.</p>
+  <div class="chips" id="presets"></div>
+  <div class="colors">
+    <label><input type="color" id="c_main"> Основний</label>
+    <label><input type="color" id="c_acc"> Акцент</label>
+  </div>
+  <label>Розмір картки</label>
+  <div class="seg" id="sizes"><button data-n="3">3 × 3</button><button data-n="4">4 × 4</button><button data-n="5">5 × 5</button></div>
+  <p class="hint" id="sizeHint"></p>
+</section>
+
+<style>
+.rowbox{border:2px solid var(--line);border-radius:16px;padding:12px;margin-top:12px;border-left:6px solid var(--rc)}
+.rowhead{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:10px;align-items:end}
+.rowhead label{margin-top:0}
+details.cellx{border-top:1px solid var(--line);padding:4px 0}
+details.cellx summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:10px;font-weight:700;list-style:none}
+details.cellx summary::-webkit-details-marker{display:none}
+details.cellx summary .n{width:26px;height:26px;border-radius:50%;background:var(--rc);color:#fff;font-size:13px;display:grid;place-items:center;flex:none}
+details.cellx summary .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.cellx summary .t.empty{color:#c25a00;font-weight:600}
+details.cellx summary .arr{color:var(--soft);font-size:13px}
+details.cellx[open] summary .arr{transform:rotate(90deg)}
+.cellbody{padding:0 0 10px 36px}
+@media(max-width:560px){.cellbody{padding-left:0}}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-top:10px}
+.chk input{width:20px;height:20px;accent-color:var(--main)}
+</style>
+<section class="box">
+  <h2><i>4</i>Ряди й клітинки</h2>
+  <p class="hint">Коротка назва стоїть на клітинці: до 2-3 слів. Завдання каже, кого шукати, питання поставлять тій людині. Довге слово можна заздалегідь розділити знаком «|», наприклад «Авто|матизатор».</p>
+  <div id="cells"></div>
+</section>
+
+<style>
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media(max-width:560px){.out{grid-template-columns:minmax(0,1fr)}}
+.out .btn{width:100%}
+.steps{margin:12px 0 0;padding-left:20px;font-size:15px}
+.steps li{margin:4px 0}
+.status{min-height:1.4em;font-size:14px;margin-top:10px;color:#027d7a}
+.status.err{color:#c25a00}
+code{background:var(--tint);border-radius:6px;padding:1px 5px;font-size:14px}
+</style>
+<section class="box">
+  <h2><i>5</i>Забрати гру</h2>
+  <p class="hint">Файл гри відкривається на будь-якому телефоні й одразу працює. Щоб коди учасників збиралися в Google Таблицю, розгорни гру разом із Code.gs через Google Apps Script.</p>
+  <div class="out">
+    <button class="btn" id="dlHtml">Завантажити гру (.html)</button>
+    <button class="btn acc" id="dlGs">Завантажити Code.gs</button>
+    <button class="btn alt" id="cpHtml">Копіювати HTML гри</button>
+    <button class="btn alt" id="cpGs">Копіювати Code.gs</button>
+  </div>
+  <div class="status" id="status" role="status"></div>
+  <ol class="steps">
+    <li>Створи Google Таблицю → Розширення → Apps Script.</li>
+    <li>Встав Code.gs у файл <code>Code.gs</code>. Додай HTML-файл з назвою <code>Index</code> і встав у нього HTML гри.</li>
+    <li>Один раз запусти функцію <code>setup</code>: з'являться аркуші «Бінго» і «Призи».</li>
+    <li>Розгорнути → Нове розгортання → Вебзастосунок, доступ «Будь-хто». Посилання перетвори на QR.</li>
+  </ol>
+  <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Налаштування як текст: зберегти або перенести</summary>
+    <p class="hint">Скопіюй, щоб зберегти гру, або встав чужі налаштування й натисни «Застосувати».</p>
+    <textarea id="json" style="min-height:140px;font-family:ui-monospace,monospace;font-size:13px"></textarea>
+    <div class="row"><button class="btn alt" id="cpJson">Копіювати</button><button class="btn alt" id="apJson">Застосувати</button></div>
+  </details>
+</section>
+</div>
+
+<style>
+.pvcol{position:sticky;top:16px}
+@media(max-width:900px){.pvcol{position:static}}
+.phone{border:10px solid #17302f;border-radius:34px;background:#17302f;box-shadow:0 18px 40px rgba(23,48,47,.18)}
+#pv{display:block;height:min(760px,calc(100vh - 120px));min-height:520px;overflow:auto;border-radius:24px;transform:translateZ(0);background:#fbfdfd}
+.pvnote{font-size:13px;color:var(--soft);text-align:center;margin:10px 0 0}
+.stat{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+.stat span{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+</style>
+<aside class="pvcol">
+  <div class="phone"><div id="pv"></div></div>
+  <div class="stat" id="stat"></div>
+  <p class="pvnote">Перегляд живий: клітинки можна заповнювати, щоб перевірити гру. Ці тестові відповіді не потрапляють у файл.</p>
+</aside>
+</div>
+
+<script>
+/* Генератор гри-бінго learnlab.digital: спільний для готової гри і конструктора.
+   bingoHTML(cfg) повертає повну HTML-сторінку гри, codeGS(cfg) повертає Code.gs для Google Apps Script. */
+
+const BINGO_CSS = `
+:root,:host{color-scheme:light;--main:#02b9b5;--mainA:rgba(2,185,181,.2);--accA:rgba(241,134,2,.22);--mainB:rgba(2,185,181,.45);--acc:#f18602;--ink:#17302f;--soft:#5b6f6e;--line:#dcebea;--bg:#fbfdfd;--card:#fff;--tint:#e9f8f7;--tint2:#fef3e6}
+*{box-sizing:border-box;min-width:0}
+body,:host{display:block;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Raleway,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Exo 2",Raleway,sans-serif;line-height:1.08;margin:0;text-wrap:balance;font-weight:800}
+button,input,textarea{font:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 14px}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 88% 18%,var(--accA) 0 70px,transparent 71px),radial-gradient(circle at 8% 110%,var(--mainA) 0 120px,transparent 121px),linear-gradient(180deg,var(--tint),var(--bg))}
+.hero .in{max-width:560px;margin:0 auto;padding:24px 18px 20px;position:relative;z-index:1}
+.dots{position:absolute;right:18px;bottom:16px;width:84px;height:44px;background-image:radial-gradient(var(--mainB) 1.6px,transparent 1.8px);background-size:12px 12px;opacity:.7}
+.eyebrow{font-family:"Exo 2",sans-serif;font-weight:700;font-size:13px;color:var(--main);padding-right:44px}
+.hero h1{font-size:clamp(30px,8.6vw,40px);margin-top:8px;padding-right:44px}
+.hero .sub{font-size:16px;margin-top:6px;color:var(--soft)}
+.wave{display:block;margin-top:14px}
+.bird{position:absolute;right:16px;top:20px;width:38px;height:38px;border:0;background:none;padding:4px;cursor:pointer;opacity:.55;transition:transform .3s,opacity .3s}
+.bird:hover,.bird:focus-visible{opacity:1;transform:rotate(-8deg)}
+.prog{display:flex;gap:10px;margin-top:16px}
+.pill{flex:1;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.pill b{display:block;font-family:"Exo 2",sans-serif;font-size:24px;font-weight:800;line-height:1.1;color:var(--main)}
+.pill:last-child b{color:var(--acc)}
+.pill span{font-size:13px;color:var(--soft)}
+.demo{margin-top:10px;font-size:13px;background:var(--tint2);border-radius:10px;padding:8px 10px;display:none}
+.rules{background:var(--card);border:2px dashed var(--line);border-radius:16px;margin-top:14px;padding:12px 14px;font-size:15px}
+.rules b{font-family:"Exo 2",sans-serif;color:var(--main)}
+.rules ul{margin:6px 0 0;padding-left:18px}.rules li{margin:2px 0}
+.card{background:var(--card);border-radius:20px;margin-top:14px;padding:12px 10px 14px;box-shadow:0 6px 26px rgba(2,120,118,.10)}
+.grid{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:7px}
+.rl{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-family:"Exo 2",sans-serif;font-size:13.5px;font-weight:700;color:var(--soft);margin:8px 2px 0}
+.rl:first-child{margin-top:0}
+.rl i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.cell{container-type:inline-size;position:relative;aspect-ratio:1/1;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:14px 4px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.cell:active{transform:scale(.96)}
+.cell:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cell::before{content:"";position:absolute;top:7px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--c)}
+.lab{display:block;width:100%;text-align:center;font-family:"Exo 2",Raleway,sans-serif;font-weight:700;line-height:1.12;font-size:12px;font-size:clamp(10px,15cqi,14px);hyphens:manual;-webkit-hyphens:manual;overflow-wrap:normal;word-break:normal}
+.cell.done{background:var(--c);border-color:var(--c);color:var(--on)}
+.cell.done::before{background:currentColor;opacity:.8}
+.cell.done::after{content:"✓";position:absolute;top:2px;right:6px;font-size:12px;font-weight:900}
+.cell.win{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--acc)}
+.legend{font-size:13px;color:var(--soft);margin:12px 4px 0}
+.send{background:var(--card);border-radius:20px;margin:14px 0 32px;padding:18px 16px;border-top:5px solid var(--acc)}
+.send h2{font-size:21px;margin-bottom:6px}
+.send p{margin:0 0 6px;color:var(--soft);font-size:15px}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 5px}
+input,textarea{width:100%;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--main)}
+textarea{min-height:84px;resize:vertical}
+.btn{display:block;width:100%;min-height:48px;margin-top:14px;border:0;border-radius:12px;background:var(--main);color:#fff;font-family:"Exo 2",sans-serif;font-weight:700;font-size:16px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.55}
+.msg{min-height:1.4em;font-size:14px;margin-top:10px}.msg.err{color:#d9480f}
+.code{display:none;margin-top:14px;text-align:center;background:var(--tint);border-radius:16px;padding:14px}
+.code b{display:block;font-family:"Exo 2",sans-serif;font-size:38px;font-weight:800;letter-spacing:.14em;color:var(--main)}
+.code span{font-size:14px;color:var(--soft)}
+.code.grand{background:var(--acc)}.code.grand b,.code.grand span{color:#fff}
+.ov{position:fixed;inset:0;background:rgba(23,48,47,.4);display:none;align-items:flex-end;justify-content:center;z-index:10}
+.ov.open{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px 22px;max-height:92vh;overflow:auto;border-top:6px solid var(--c)}
+.sheet h2{font-size:21px}.sheet .q{margin:6px 0 0;font-size:15px;color:var(--soft)}
+.row2{display:flex;gap:10px}
+.toast{position:fixed;left:50%;top:16px;transform:translate(-50%,-160%);background:var(--acc);color:#fff;font-family:"Exo 2",sans-serif;font-weight:700;padding:14px 18px;border-radius:16px;z-index:20;transition:transform .35s;max-width:92vw;text-align:center;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.toast.show{transform:translate(-50%,0)}
+.foot{text-align:center;font-size:12.5px;color:var(--soft);margin:-14px 0 28px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+`;
+
+const BIRD_SVG = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 24c6 1 10-2 13-7 2-4 6-7 11-6l4-3-1 5c2 3 1 8-3 11-5 4-13 5-20 2l-6 3 2-5z" fill="var(--main)"/><circle cx="29" cy="14" r="1.4" fill="#fff"/><path d="M33 13l5 1-5 2z" fill="var(--acc)"/></svg>';
+
+function bingoRuntime(C){
+  const SH = "­";
+  const N = C.size, TOTAL = N * N;
+  const R = C.root || document;
+  const $ = id => R.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const plain = s => String(s).split(SH).join("");
+  const lum = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return 0; const v = parseInt(m[1], 16); const ch = [v >> 16 & 255, v >> 8 & 255, v & 255].map(x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * ch[0] + .7152 * ch[1] + .0722 * ch[2]; };
+  const onColor = hex => lum(hex) > .42 ? "#17302f" : "#ffffff";
+  const CELLS = C.cells.slice(0, TOTAL).map((c, i) => Object.assign({ id: "c" + (i + 1), r: Math.floor(i / N) }, c));
+  const LINES = [];
+  for (let r = 0; r < N; r++) LINES.push(Array.from({ length: N }, (_, k) => r * N + k));
+  for (let c = 0; c < N; c++) LINES.push(Array.from({ length: N }, (_, k) => k * N + c));
+  LINES.push(Array.from({ length: N }, (_, k) => k * N + k));
+  LINES.push(Array.from({ length: N }, (_, k) => k * N + (N - 1 - k)));
+  const fieldsOf = c => [{ k: "name", l: c.l1 || "Ім'я людини", ph: "Лише ім'я" }, { k: "ans", l: c.q || "Відповідь", ph: "Коротко, своїми словами", long: true, opt: !!c.opt }];
+  const rid = n => { const a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; for (let i = 0; i < n; i++) s += a[Math.floor(Math.random() * a.length)]; return s; };
+  const GAS = typeof google !== "undefined" && google.script && google.script.run;
+  const KEY = C.key || "bingo";
+  let st = { cells: {}, me: "", dev: rid(12), code: rid(4) };
+  try { const raw = localStorage.getItem(KEY); if (raw) st = Object.assign(st, JSON.parse(raw)); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  if (!GAS && !C.preview) $("demo").style.display = "block";
+  $("me").value = st.me || "";
+  const filled = c => { const v = st.cells[c.id]; return !!(v && fieldsOf(c).every(f => f.opt || String(v[f.k] || "").trim())); };
+  const winLines = () => LINES.filter(l => l.every(i => filled(CELLS[i])));
+  const rowColor = r => (C.rows[r] && C.rows[r].c) || "#02b9b5";
+  function render() {
+    const wins = new Set(winLines().flat()); let html = "";
+    for (let r = 0; r < N; r++) {
+      const row = C.rows[r] || {}, col = rowColor(r);
+      if (row.t) html += `<div class="rl" style="--c:${esc(col)}"><i></i>${esc(row.t)}</div>`;
+      CELLS.forEach((c, i) => { if (c.r !== r) return; const d = filled(c);
+        html += `<button class="cell${d ? " done" : ""}${wins.has(i) ? " win" : ""}" style="--c:${esc(col)};--on:${onColor(col)}" data-i="${i}" aria-label="${esc(plain(c.t || ""))}${d ? ", виконано" : ""}"><span class="lab">${esc(c.t || "…")}</span></button>`; });
+    }
+    $("grid").innerHTML = html;
+    $("pFill").textContent = CELLS.filter(filled).length + "/" + TOTAL;
+    $("pLines").textContent = winLines().length;
+  }
+  let cur = null;
+  function openCell(i) {
+    cur = i; const c = CELLS[i], v = st.cells[c.id] || {}, F = fieldsOf(c);
+    $("sheet").style.setProperty("--c", rowColor(c.r));
+    $("sTitle").textContent = plain(c.t || ""); $("sFind").textContent = c.find || ""; $("sMsg").textContent = "";
+    $("sFields").innerHTML = F.map(f => `<label for="f_${f.k}">${esc(f.l)}${f.opt ? " (за бажанням)" : ""}</label>` + (f.long ? `<textarea id="f_${f.k}" maxlength="300" placeholder="${esc(f.ph)}"></textarea>` : `<input id="f_${f.k}" maxlength="40" placeholder="${esc(f.ph)}">`)).join("");
+    F.forEach(f => { $("f_" + f.k).value = v[f.k] || ""; });
+    $("ov").classList.add("open"); setTimeout(() => { const el = $("f_name"); if (el) el.focus(); }, 50);
+  }
+  const close = () => { $("ov").classList.remove("open"); cur = null; };
+  function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 3400); }
+  $("grid").addEventListener("click", e => { const b = e.target.closest(".cell"); if (b) openCell(+b.dataset.i); });
+  $("sCancel").addEventListener("click", close);
+  $("ov").addEventListener("click", e => { if (e.target.id === "ov") close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && cur !== null) close(); });
+  $("sClear").addEventListener("click", () => { if (cur === null) return; delete st.cells[CELLS[cur].id]; save(); close(); render(); });
+  $("sheet").addEventListener("submit", e => {
+    e.preventDefault(); if (cur === null) return;
+    const c = CELLS[cur], v = {};
+    for (const f of fieldsOf(c)) { v[f.k] = $("f_" + f.k).value.trim(); if (!f.opt && !v[f.k]) { $("sMsg").textContent = "Заповни поле «" + f.l + "»."; return; } }
+    const before = winLines().length; st.cells[c.id] = v; save(); close(); render();
+    if (winLines().length > before) toast(CELLS.every(filled) ? "Повна картка! Здай її внизу сторінки" : "Бінго! Лінія зібрана, здай картку внизу");
+  });
+  $("bird").addEventListener("click", () => toast(C.bird || "Ти знайшла пташку лабораторії досвіду. Цікавість теж навичка гравця!"));
+  $("me").addEventListener("input", () => { st.me = $("me").value.trim(); save(); });
+  const fullNote = "Усі " + TOTAL + " клітинок · великий приз. Покажи код ведучим.";
+  function showCode(note) { $("code").textContent = st.code; $("codeNote").textContent = note; $("codeBox").style.display = "block"; }
+  if (st.sent) { $("codeBox").classList.toggle("grand", !!st.full); showCode(st.full ? fullNote : "Картку вже здано. Можна оновити її ще раз."); }
+  $("sendBtn").addEventListener("click", () => {
+    const m = $("sendMsg"); m.className = "msg";
+    if (!st.me) { m.className = "msg err"; m.textContent = "Вкажи своє ім'я, щоб ми знали, кого вітати."; $("me").focus(); return; }
+    const n = CELLS.filter(filled).length;
+    if (!n) { m.className = "msg err"; m.textContent = "Картка порожня: заповни хоча б одну клітинку."; return; }
+    const cells = {}; CELLS.forEach(c => { const v = st.cells[c.id]; cells[c.id] = v ? [v.name, v.ans].filter(Boolean).join(" · ") : ""; });
+    const p = { dev: st.dev, me: st.me, code: st.code, filled: n, lines: winLines().length, full: n === TOTAL, cells };
+    const ok = r => {
+      if (r && r.code) st.code = String(r.code);
+      st.sent = true; st.full = p.full; save(); $("sendBtn").disabled = false;
+      $("codeBox").classList.toggle("grand", p.full);
+      if (p.full) { m.textContent = "Повна картка! Ти береш участь у розіграші великого призу."; showCode(fullNote); }
+      else if (p.lines) { m.textContent = "Картку здано. Покажи код ведучим."; showCode("Ліній: " + p.lines + ". Заповни всі " + TOTAL + " клітинок, щоб позмагатися за великий приз."); }
+      else { m.textContent = "Картку здано."; showCode("Поки без ліній. Збери лінію і здай картку ще раз."); }
+    };
+    if (!GAS) { ok(); m.textContent = "Демо: код показано лише на цьому телефоні, у таблицю він не потрапив."; return; }
+    $("sendBtn").disabled = true; m.textContent = "Надсилаю…";
+    google.script.run.withSuccessHandler(ok).withFailureHandler(() => { m.className = "msg err"; m.textContent = "Не вдалося надіслати. Перевір інтернет і спробуй ще раз."; $("sendBtn").disabled = false; }).submitCard(p);
+  });
+  $("resetBtn").addEventListener("click", () => {
+    const b = $("resetBtn");
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Точно стерти всі клітинки? Натисни ще раз"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Почати картку заново"; }, 4000); return; }
+    st.cells = {}; st.sent = false; st.full = false; save(); $("codeBox").style.display = "none"; $("sendMsg").textContent = ""; b.dataset.sure = ""; b.textContent = "Почати картку заново"; render();
+  });
+  render();
+}
+
+function bingoEsc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+function bingoHex(h, d) { return /^#[0-9a-f]{6}$/i.test(h || "") ? h : d; }
+function bingoMix(hex, a) { const v = parseInt(hex.slice(1), 16); const m = x => Math.round(x * a + 255 * (1 - a)).toString(16).padStart(2, "0"); return "#" + m(v >> 16 & 255) + m(v >> 8 & 255) + m(v & 255); }
+function bingoRgba(hex, a) { const v = parseInt(hex.slice(1), 16); return "rgba(" + (v >> 16 & 255) + "," + (v >> 8 & 255) + "," + (v & 255) + "," + a + ")"; }
+function bingoVars(cfg) {
+  const main = bingoHex(cfg.main, "#02b9b5"), acc = bingoHex(cfg.acc, "#f18602");
+  return `:root,:host{--main:${main};--acc:${acc};--tint:${bingoMix(main, .1)};--tint2:${bingoMix(acc, .12)};--mainA:${bingoRgba(main, .2)};--accA:${bingoRgba(acc, .16)};--mainB:${bingoRgba(main, .45)}}`;
+}
+function bingoBody(cfg) {
+  const e = bingoEsc, acc = bingoHex(cfg.acc, "#f18602");
+  const rules = (cfg.rules || []).filter(Boolean).map(r => "<li>" + e(r) + "</li>").join("");
+  return `<header class="hero"><div class="in">
+  <div class="eyebrow">${e(cfg.eyebrow)}</div>
+  <h1>${e(cfg.title)}</h1>
+  <div class="sub">${e(cfg.subtitle)}</div>
+  <svg class="wave" width="88" height="10" viewBox="0 0 88 10" aria-hidden="true"><path d="M2 6c7-6 14 4 21 0s14-6 21 0 14 4 21 0 14-6 21 0" fill="none" stroke="${acc}" stroke-width="3" stroke-linecap="round"/></svg>
+  <button class="bird" id="bird" aria-label="Пташка">${BIRD_SVG}</button>
+  <div class="prog"><div class="pill"><b id="pFill">0</b><span>клітинок</span></div><div class="pill"><b id="pLines">0</b><span>ліній бінго</span></div></div>
+  <div class="demo" id="demo">Демо-версія: картка зберігається лише на цьому пристрої.</div>
+</div><i class="dots" aria-hidden="true"></i></header>
+<div class="wrap">
+  ${rules ? `<div class="rules"><b>Як грати</b><ul>${rules}</ul></div>` : ""}
+  <main class="card" style="--n:${Number(cfg.size) || 4}"><div class="grid" id="grid"></div>
+  <p class="legend">Торкнися клітинки, щоб вписати людину й відповідь. Помаранчева рамка позначає зібрану лінію.</p></main>
+  <section class="send">
+    <h2>Здати картку</h2>
+    <p>${e(cfg.deadline)}</p>
+    <label for="me">Твоє ім'я</label>
+    <input id="me" autocomplete="given-name" placeholder="Лише ім'я, без прізвища" maxlength="40">
+    <button class="btn" id="sendBtn">Здати картку</button>
+    <div class="msg" id="sendMsg" role="status"></div>
+    <div class="code" id="codeBox"><span>Твій код</span><b id="code"></b><span id="codeNote"></span></div>
+    <button class="btn alt" id="resetBtn">Почати картку заново</button>
+  </section>
+  <p class="foot">${e(cfg.footer || "")}</p>
+</div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="sTitle"><form class="sheet" id="sheet">
+  <h2 id="sTitle"></h2><p class="q" id="sFind"></p><div id="sFields"></div><div class="msg err" id="sMsg" role="alert"></div>
+  <div class="row2"><button type="button" class="btn alt" id="sCancel">Скасувати</button><button type="submit" class="btn">Зберегти</button></div>
+  <button type="button" class="btn alt" id="sClear">Очистити клітинку</button>
+</form></div>
+<div class="toast" id="toast" role="status"></div>`;
+}
+
+function bingoHTML(cfg) {
+  const json = JSON.stringify(Object.assign({}, cfg, { root: undefined, preview: undefined })).replace(/</g, "\\u003c");
+  const S = "script";
+  return `<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${bingoEsc(cfg.title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@600;700;800&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
+<style>${BINGO_CSS}
+${bingoVars(cfg)}</style>
+</head>
+<body>
+${bingoBody(cfg)}
+<${S}>
+const CFG=${json};
+(${bingoRuntime.toString()})(CFG);
+</${S}>
+</body>
+</html>`;
+}
+
+function codeGS(cfg) {
+  const N = cfg.size * cfg.size;
+  const cells = cfg.cells.slice(0, N).map((c, i) => "  ['c" + (i + 1) + "', " + JSON.stringify(String(c.t || "Клітинка " + (i + 1)).split("­").join("")) + "]").join(",\n");
+  const maxLines = 2 * cfg.size + 2;
+  return `/**
+ * ${String(cfg.title || "Бінго").replace(/\*\//g, "")}: Google Apps Script для збору карток.
+ * Згенеровано конструктором бінго learnlab.digital.
+ * 1) Таблиця → Розширення → Apps Script. 2) Вставте цей файл у Code.gs, а сторінку гри як HTML-файл «Index».
+ * 3) Один раз запустіть setup. 4) Розгорнути → Вебзастосунок, доступ «Будь-хто».
+ */
+const SHEET_NAME = 'Бінго';
+const PRIZE_SHEET = 'Призи';
+const TOTAL = ${N}, MAX_LINES = ${maxLines};
+const CELLS = [
+${cells}
+];
+const HEADER = ['Код', 'Ім\\'я', 'Ліній', 'Повна картка', 'Приз видано', 'Оновлено', 'Пристрій', 'Клітинок'].concat(CELLS.map(c => c[1]));
+const COL_CODE = 1, COL_PRIZE = 5, COL_UPDATED = 6, COL_DEV = 7;
+const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle(${JSON.stringify(String(cfg.title || "Бінго"))})
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL); // дозволяє вбудувати гру на сайт через iframe
+}
+function setup() { sheet_(); prizeSheet_(); }
+function clean_(v, max) { let s = String(v == null ? '' : v).slice(0, max || 300); if (/^[=+\\-@]/.test(s)) s = "'" + s; return s; }
+function newCode_() { let s = ''; for (let i = 0; i < 4; i++) s += CODE_ABC.charAt(Math.floor(Math.random() * CODE_ABC.length)); return s; }
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) sh = ss.insertSheet(SHEET_NAME, 0);
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(HEADER); sh.setFrozenRows(1); sh.setFrozenColumns(2);
+    sh.getRange(1, 1, 1, HEADER.length).setFontWeight('bold').setBackground('${cfg.main || "#02b9b5"}').setFontColor('#ffffff');
+    sh.getRange(1, COL_PRIZE).setBackground('${cfg.acc || "#f18602"}');
+  }
+  return sh;
+}
+function prizeSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let ps = ss.getSheetByName(PRIZE_SHEET);
+  if (ps) return ps;
+  ps = ss.insertSheet(PRIZE_SHEET, 1);
+  const B = "'" + SHEET_NAME + "'!", key = 'UPPER(TRIM($B$2))';
+  const pick = col => '=IF($B$2="","",IFERROR(INDEX(' + B + col + ':' + col + ',MATCH(' + key + ',' + B + 'A:A,0)),"код не знайдено"))';
+  ps.getRange('A1').setValue('Перевірка коду').setFontWeight('bold').setFontSize(14);
+  ps.getRange('A2:A6').setValues([['Введіть код:'], ['Ім\\'я'], ['Ліній'], ['Повна картка'], ['Приз']]);
+  ps.getRange('B2').setBackground('#fef3e6').setFontSize(16).setFontWeight('bold');
+  ps.getRange('B3').setFormula(pick('B')); ps.getRange('B4').setFormula(pick('C')); ps.getRange('B5').setFormula(pick('D'));
+  ps.getRange('B6').setFormula('=IF($B$2="","",IFERROR(IF(INDEX(' + B + 'E:E,MATCH(' + key + ',' + B + 'A:A,0))=TRUE,"ВЖЕ ВИДАНО","ще не видано: поставте галочку в аркуші «Бінго»"),"код не знайдено"))');
+  ps.getRange('A8').setValue('Великий приз: повні картки').setFontWeight('bold');
+  ps.getRange('A9:C9').setValues([['Код', 'Ім\\'я', 'Приз видано']]).setFontWeight('bold');
+  ps.getRange('A10').setFormula('=IFERROR(FILTER({' + B + 'A2:B,' + B + 'E2:E},' + B + 'D2:D="так"),"поки немає")');
+  ps.getRange('E8').setValue('Призи за лінію').setFontWeight('bold');
+  ps.getRange('E9:H9').setValues([['Код', 'Ім\\'я', 'Ліній', 'Приз видано']]).setFontWeight('bold');
+  ps.getRange('E10').setFormula('=IFERROR(SORT(FILTER({' + B + 'A2:C,' + B + 'E2:E},' + B + 'C2:C>0),3,FALSE),"поки немає")');
+  ps.getRange('J8').setValue('Підсумок').setFontWeight('bold');
+  ps.getRange('J9:J11').setValues([['Здано карток'], ['З лінією'], ['Повних карток']]);
+  ps.getRange('K9').setFormula('=COUNTA(' + B + 'A2:A)');
+  ps.getRange('K10').setFormula('=COUNTIF(' + B + 'C2:C,">0")');
+  ps.getRange('K11').setFormula('=COUNTIF(' + B + 'D2:D,"так")');
+  ps.setColumnWidth(1, 150); ps.setColumnWidth(2, 260);
+  return ps;
+}
+function submitCard(p) {
+  if (!p || !p.dev || !p.me) throw new Error('Порожня картка');
+  const dev = clean_(p.dev, 20), cells = p.cells || {};
+  const lines = Math.min(Number(p.lines) || 0, MAX_LINES);
+  const filled = Math.min(Number(p.filled) || 0, TOTAL);
+  const full = filled === TOTAL ? 'так' : '';
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = sheet_(); prizeSheet_();
+    const last = sh.getLastRow();
+    let target = 0, code = '', codes = [];
+    if (last > 1) {
+      const data = sh.getRange(2, 1, last - 1, COL_DEV).getValues();
+      codes = data.map(r => String(r[COL_CODE - 1]));
+      for (let i = 0; i < data.length; i++) if (data[i][COL_DEV - 1] === dev) { target = i + 2; code = String(data[i][COL_CODE - 1]); break; }
+    }
+    if (!code) { code = /^[A-Z0-9]{4}$/.test(String(p.code)) ? String(p.code) : newCode_(); while (codes.indexOf(code) !== -1) code = newCode_(); }
+    const isNew = !target;
+    if (isNew) target = last + 1;
+    sh.getRange(target, 1, 1, 4).setValues([[code, clean_(p.me, 40), lines, full]]);
+    const tail = [new Date(), dev, filled].concat(CELLS.map(c => clean_(cells[c[0]], 400)));
+    sh.getRange(target, COL_UPDATED, 1, tail.length).setValues([tail]);
+    if (isNew) sh.getRange(target, COL_PRIZE).insertCheckboxes();
+    sh.getRange(target, 1, 1, 4).setBackground(full ? '#fef3e6' : null);
+    return { ok: true, code: code, lines: lines, full: !!full };
+  } finally { lock.releaseLock(); }
+}
+`;
+}
+
+const BINGO_TEMPLATES = {
+  practice: {
+    key: "ll-bingo-practice-v1",
+    title: "Бінго практиків",
+    eyebrow: "learnlab.digital · лабораторія досвіду",
+    subtitle: "Цифрові інструменти · бізнес-ігри · гейміфікація · робота з молоддю",
+    main: "#02b9b5", acc: "#f18602",
+    size: 4,
+    rules: ["Знаходь людей, вписуй ім'я та коротку відповідь на питання клітинки.", "Кожну клітинку заповнюй іншою людиною.", "Збери лінію: ряд, колонку чи діагональ. Усі 16 клітинок дають шанс на великий приз."],
+    deadline: "Здай картку, щойно збереш лінію. Можна здавати кілька разів: зарахується остання версія.",
+    footer: "learnlab.digital · Ксенія Ємшина-Гоцко",
+    bird: "Ти знайшла пташку лабораторії досвіду. Цікавість теж навичка гравця!",
+    rows: [{ t: "Цифрові інструменти", c: "#02b9b5" }, { t: "Бізнес-ігри", c: "#f18602" }, { t: "Гейміфікація", c: "#0a8f8b" }, { t: "Робота з молоддю", c: "#f6b04d" }],
+    cells: [
+      { t: "Онлайн-дошки", find: "Знайди людину, яка використовує Padlet, Miro чи іншу онлайн-дошку в роботі", q: "Для чого дошка спрацювала найкраще?" },
+      { t: "Авто­матизатор", find: "Знайди людину, яка автоматизувала рутину: Make, Zapier, Apps Script чи інше", q: "Яку рутину ви віддали автоматизації?" },
+      { t: "ШІ в підготовці", find: "Знайди людину, яка щотижня готує заняття разом із ШІ", q: "Який запит до ШІ заощадив вам найбільше часу?" },
+      { t: "Інтерактив", find: "Знайди людину, яка створювала інтерактив у Genially, Wordwall чи схожому сервісі", q: "Що ви зробили і як на це відреагувала група?" },
+      { t: "Ведучий гри", find: "Знайди людину, яка проводила бізнес-гру чи симуляцію", q: "Що учасники відкрили для себе найбільше?" },
+      { t: "Улюблена настілка", find: "Знайди людину, яка використовує настільну гру в навчанні", q: "Яка це гра і чого вона вчить?" },
+      { t: "Складна роль", find: "Знайди людину, якій у рольовій грі дісталася незручна роль", q: "Яка це була роль і чого вона навчила?" },
+      { t: "Дебрифінг", find: "Знайди людину, яка проводить розбір після гри", q: "Яке ваше найсильніше питання на дебрифінгу?" },
+      { t: "Бали й бейджі", find: "Знайди людину, яка запроваджувала бали, рівні чи бейджі в групі", q: "Що мотивувало, а що перестало працювати?" },
+      { t: "Автор квесту", find: "Знайди людину, яка створювала квест чи гру-пошук", q: "Яке завдання з квесту запам'яталося найбільше?" },
+      { t: "Гравець", find: "Знайди людину, яка грає у відеоігри хоча б раз на тиждень", q: "Яку механіку з гри варто перенести в навчання?" },
+      { t: "Коли не спрацювало", find: "Знайди людину, у якої гейміфікація не спрацювала", q: "Що пішло не так і що ви змінили б?" },
+      { t: "Молодіжний простір", find: "Знайди людину, яка працює в молодіжному центрі чи просторі", q: "Яка активність збирає найбільше молоді?" },
+      { t: "Молодь онлайн", find: "Знайди людину, яка веде онлайн-активність для молоді", q: "Де зараз молодь вашої громади проводить час онлайн?" },
+      { t: "Голос молоді", find: "Знайди людину, яка залучала молодь до ухвалення рішень", q: "Яке рішення змінилося завдяки молоді?" },
+      { t: "Ментор", find: "Знайди людину, яка менторить молоду людину", q: "Чого ви навчилися від свого підопічного?" }
+    ]
+  },
+  blank: {
+    key: "", title: "Моє бінго", eyebrow: "Назва події", subtitle: "Короткий опис або тема",
+    main: "#02b9b5", acc: "#f18602", size: 3,
+    rules: ["Знаходь людей і вписуй їхні відповіді.", "Кожну клітинку заповнюй іншою людиною.", "Збери лінію: ряд, колонку чи діагональ."],
+    deadline: "Здай картку до кінця події. Можна здавати кілька разів.",
+    footer: "", bird: "",
+    rows: [{ t: "", c: "#02b9b5" }, { t: "", c: "#f18602" }, { t: "", c: "#0a8f8b" }],
+    cells: Array.from({ length: 9 }, () => ({ t: "", find: "", q: "" }))
+  }
+};
+
+if (typeof module !== "undefined") module.exports = { bingoHTML, bingoBody, bingoVars, codeGS, BINGO_TEMPLATES, BINGO_CSS, bingoRuntime };
+
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const SH="­";
+const KEY="ll-bingo-constructor-v1";
+const clone=o=>JSON.parse(JSON.stringify(o));
+const PRESETS=[["learnlab","#02b9b5","#f18602",["#02b9b5","#f18602","#0a8f8b","#f6b04d","#5fd0cd"]],["Social Economy","#2443a4","#f5c518",["#5b7fd6","#2443a4","#1d2f6b","#f5c518","#8fa6e8"]],["М'ята і корал","#2bb3a3","#ff6f59",["#2bb3a3","#ff6f59","#1d8577","#ffa48f","#7ed6cb"]],["Фіолет і сонце","#6c4cd8","#ffb020",["#6c4cd8","#ffb020","#4a2fa8","#ffcd6b","#a58ef0"]]];
+let cfg;
+try{cfg=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){cfg=null;}
+if(!cfg||!Array.isArray(cfg.cells)){cfg=clone(BINGO_TEMPLATES.practice);cfg.key="";}
+const toEdit=s=>String(s||"").split(SH).join("|"), fromEdit=s=>String(s||"").split("|").join(SH);
+function normalize(){
+  const n=[3,4,5].includes(+cfg.size)?+cfg.size:4;cfg.size=n;
+  cfg.rows=cfg.rows||[];cfg.cells=cfg.cells||[];
+  const pal=(PRESETS.find(p=>p[1]===cfg.main)||PRESETS[0])[3];
+  while(cfg.rows.length<n)cfg.rows.push({t:"",c:pal[cfg.rows.length%pal.length]});
+  cfg.rows=cfg.rows.slice(0,n);
+  while(cfg.cells.length<n*n)cfg.cells.push({t:"",find:"",q:""});
+  cfg.cells=cfg.cells.slice(0,n*n);
+}
+function resize(n){
+  const old=cfg.size,oc=cfg.cells,cells=[];
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)cells.push(r<old&&c<old?oc[r*old+c]:{t:"",find:"",q:""});
+  cfg.cells=cells;cfg.size=n;normalize();
+}
+let saveT;
+function changed(rebuild){
+  if(rebuild)buildCells();
+  try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}
+  clearTimeout(saveT);saveT=setTimeout(preview,250);
+  stats();
+}
+// тексти
+document.querySelectorAll("[data-k]").forEach(el=>{
+  el.addEventListener("input",()=>{const k=el.dataset.k;cfg[k]=k==="rules"?el.value.split("\n"):el.value;changed();});
+});
+function fillTexts(){document.querySelectorAll("[data-k]").forEach(el=>{const v=cfg[el.dataset.k];el.value=Array.isArray(v)?v.join("\n"):(v||"");});}
+// кольори
+$("presets").innerHTML=PRESETS.map((p,i)=>`<button class="chip" data-p="${i}"><span><b style="background:${p[1]}"></b><b style="background:${p[2]}"></b></span>${p[0]}</button>`).join("");
+$("presets").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const p=PRESETS[+b.dataset.p];cfg.main=p[1];cfg.acc=p[2];cfg.rows.forEach((r,i)=>r.c=p[3][i%p[3].length]);$("c_main").value=p[1];$("c_acc").value=p[2];changed(true);});
+$("c_main").addEventListener("input",e=>{cfg.main=e.target.value;changed();});
+$("c_acc").addEventListener("input",e=>{cfg.acc=e.target.value;changed();});
+// розмір
+function sizeUI(){document.querySelectorAll("#sizes button").forEach(b=>b.classList.toggle("on",+b.dataset.n===cfg.size));const n=cfg.size;$("sizeHint").textContent=`${n*n} клітинок, ${2*n+2} можливих ліній. ${n===3?"Для коротких зустрічей і малих груп.":n===4?"Оптимально для заходу на пів дня чи день.":"Для великих подій на цілий день."}`;}
+$("sizes").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||+b.dataset.n===cfg.size)return;resize(+b.dataset.n);sizeUI();changed(true);});
+// клітинки
+function el(tag,attrs,kids){const e=document.createElement(tag);for(const k in attrs||{}){if(k==="text")e.textContent=attrs[k];else if(k==="cls")e.className=attrs[k];else e.setAttribute(k,attrs[k]);}(kids||[]).forEach(c=>e.appendChild(c));return e;}
+function field(lbl,val,onInput,area,ph){const id="x"+Math.random().toString(36).slice(2,8);const inp=area?el("textarea",{id}):el("input",{id,type:"text",maxlength:"160"});inp.value=val||"";if(ph)inp.placeholder=ph;inp.addEventListener("input",()=>onInput(inp.value));return[el("label",{for:id,text:lbl}),inp];}
+function buildCells(){
+  const wrap=$("cells");const open=new Set([...wrap.querySelectorAll("details[open]")].map(d=>d.dataset.i));wrap.innerHTML="";
+  const n=cfg.size;
+  for(let r=0;r<n;r++){
+    const row=cfg.rows[r];
+    const box=el("div",{cls:"rowbox"});box.style.setProperty("--rc",row.c);
+    const [l,inp]=field(`Ряд ${r+1}: назва над рядом`,row.t,v=>{row.t=v;changed();},false,"Наприклад: Цифрові інструменти");
+    const col=el("input",{type:"color","aria-label":`Колір ряду ${r+1}`});col.value=row.c;col.addEventListener("input",()=>{row.c=col.value;box.style.setProperty("--rc",row.c);changed();});
+    box.appendChild(el("div",{cls:"rowhead"},[el("div",{},[l,inp]),col]));
+    for(let c=0;c<n;c++){
+      const i=r*n+c,cell=cfg.cells[i];
+      const t=el("span",{cls:"t"+(cell.t?"":" empty"),text:cell.t?toEdit(cell.t).replace(/\|/g,""):"Без назви"});
+      const d=el("details",{cls:"cellx","data-i":String(i)},[el("summary",{},[el("span",{cls:"n",text:String(i+1)}),t,el("span",{cls:"arr",text:"▶"})])]);
+      if(open.has(String(i)))d.open=true;
+      const body=el("div",{cls:"cellbody"});
+      field("Коротка назва на клітинці",toEdit(cell.t),v=>{cell.t=fromEdit(v);t.textContent=v?v.replace(/\|/g,""):"Без назви";t.className="t"+(v?"":" empty");changed();},false,"Наприклад: Ведучий гри").forEach(x=>body.appendChild(x));
+      field("Завдання: кого знайти",cell.find,v=>{cell.find=v;changed();},true,"Знайди людину, яка…").forEach(x=>body.appendChild(x));
+      field("Питання до цієї людини",cell.q,v=>{cell.q=v;changed();},false,"Що спитати?").forEach(x=>body.appendChild(x));
+      const cb=el("input",{type:"checkbox"});cb.checked=!!cell.opt;cb.addEventListener("change",()=>{cell.opt=cb.checked;changed();});
+      body.appendChild(el("label",{cls:"chk"},[cb,el("span",{text:"Відповідь необов'язкова: досить імені"})]));
+      d.appendChild(body);box.appendChild(d);
+    }
+    wrap.appendChild(box);
+  }
+}
+// перегляд
+const host=$("pv");const root=host.attachShadow({mode:"open"});
+function exportCfg(){const c=clone(cfg);c.rules=(c.rules||[]).map(s=>s.trim()).filter(Boolean);if(!c.key){c.key="bingo-"+Math.random().toString(36).slice(2,8);cfg.key=c.key;try{localStorage.setItem(KEY,JSON.stringify(cfg));}catch(e){}}return c;}
+function preview(){
+  const c=clone(cfg);c.rules=(c.rules||[]).filter(s=>s.trim());
+  const top=host.scrollTop;
+  root.innerHTML=`<style>${BINGO_CSS}${bingoVars(c)}</style>`+bingoBody(c);
+  try{bingoRuntime(Object.assign(c,{root,preview:true,key:"ll-bingo-preview"}));}catch(e){root.innerHTML+=`<p style="padding:16px;color:#c25a00">Помилка перегляду: ${bingoEsc(e.message)}</p>`;}
+  host.scrollTop=top;
+  $("json").value=JSON.stringify(Object.assign(clone(cfg),{}),null,1);
+}
+function stats(){const empty=cfg.cells.filter(c=>!c.t||!c.find).length;$("stat").innerHTML=`<span>${cfg.size} × ${cfg.size}</span><span>${2*cfg.size+2} ліній</span>`+(empty?`<span style="color:#c25a00">${empty} клітинок без назви чи завдання</span>`:`<span style="color:#027d7a">усі клітинки заповнені</span>`);}
+// шаблони
+$("tplBtn").addEventListener("click",()=>{const b=$("tplBtn");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Замінити весь зміст? Натисни ще раз";setTimeout(()=>{b.dataset.sure="";b.textContent="Завантажити шаблон";},4000);return;}
+  b.dataset.sure="";b.textContent="Завантажити шаблон";cfg=clone(BINGO_TEMPLATES[$("tpl").value]);cfg.key="";init();});
+// експорт
+const status=(t,err)=>{$("status").textContent=t;$("status").className="status"+(err?" err":"");};
+const slug=s=>(String(s||"bingo").toLowerCase().replace(/[^a-z0-9а-яіїєґ]+/gi,"-").replace(/^-|-$/g,"")||"bingo");
+async function saveFile(name,text,mime){
+  try{if(window.claude&&claude.use){const d=await claude.use("downloads");if(d){await d.save({filename:name,data:text});status("Файл «"+name+"» збережено.");return;}}}catch(e){if(e&&e.name==="AbortError"){status("Збереження скасовано.");return;}}
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();status("Файл «"+name+"» готовий. Якщо завантаження не почалося, скористайся кнопкою «Копіювати».");}
+  catch(e){status("Тут завантаження недоступне. Скористайся кнопкою «Копіювати».",true);}
+}
+async function copy(text,what){try{await navigator.clipboard.writeText(text);status(what+" скопійовано.");}catch(e){$("json").value=text;$("json").closest("details").open=true;$("json").select();status("Автокопіювання недоступне: текст виділено в полі нижче, скопіюй його вручну.",true);}}
+$("dlHtml").addEventListener("click",()=>{const c=exportCfg();saveFile(slug(c.title)+".html",bingoHTML(c),"text/html");});
+$("dlGs").addEventListener("click",()=>{const c=exportCfg();saveFile("Code.gs",codeGS(c),"text/plain");});
+$("cpHtml").addEventListener("click",()=>{copy(bingoHTML(exportCfg()),"HTML гри");});
+$("cpGs").addEventListener("click",()=>{copy(codeGS(exportCfg()),"Code.gs");});
+$("cpJson").addEventListener("click",()=>{copy(JSON.stringify(cfg,null,1),"Налаштування");});
+$("apJson").addEventListener("click",()=>{try{const c=JSON.parse($("json").value);if(!Array.isArray(c.cells))throw new Error();cfg=c;init();status("Налаштування застосовано.");}catch(e){status("Не вдалося прочитати налаштування: перевір, що текст скопійовано повністю.",true);}});
+// вкладки на телефоні
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));$("layout").dataset.t=b.dataset.t;window.scrollTo(0,0);});
+function init(){normalize();fillTexts();$("c_main").value=cfg.main||"#02b9b5";$("c_acc").value=cfg.acc||"#f18602";sizeUI();buildCells();changed();preview();}
+init();
+}
+</script>
+</body>
+</html>
